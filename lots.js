@@ -34,6 +34,14 @@ window.LOTMETA = [
     cap: 37, est: true, tariff: 'free', hours: 'open', access: 'public',
     src: [['OpenStreetMap (fee=no)', 'https://www.openstreetmap.org/way/229056897']] }
 ];
+// Spaces for disabled drivers as mapped on OpenStreetMap (capacity:disabled). Lots not listed: not published.
+window.ACCESSIBLE = { alk: 2, kots: 1, jbays: 0 };
+// Mapped EV charging points near campus (OpenStreetMap, checked 15 Dec 2026). None of the car park operators publishes chargers.
+window.EVPTS = [
+  { lat: 52.27018, lon: 21.01646, n: 2, op: '', src: 'https://www.openstreetmap.org/way/738037716' },
+  { lat: 52.27541, lon: 21.02724, n: 2, op: 'E.ON', src: 'https://www.openstreetmap.org/node/9365337822' },
+  { lat: 52.28701, lon: 21.01802, n: 2, op: 'E.ON', src: 'https://www.openstreetmap.org/node/9366078410' }
+];
 // Fixed notices from mapped data (refreshed live from OpenStreetMap when online).
 window.NOTICES = [
   { lot: 'alk', lat: 52.27154, lon: 21.0139, k: 'gate', src: 'https://baza-wiedzy.kozminski.edu.pl/article/student-parking-faq/?lang=en_GB' },
