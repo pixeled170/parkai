@@ -96,6 +96,14 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .c-ok{--c:var(--ok)}.c-mid{--c:var(--mid)}.c-bad{--c:var(--bad)}.c-gray{--c:var(--gray)}.c-acc{--c:var(--acc2)}
 
 /* trip panel */
+.sorts button{font-size:12.5px;padding:0 4px;line-height:1.15}
+.fchips{display:flex;gap:8px;overflow-x:auto;margin:10px -16px 0;padding:0 16px 2px;scrollbar-width:none}
+.fchips::-webkit-scrollbar{display:none}
+.fchip{flex:none;min-height:38px;border-radius:999px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:13px;font-weight:600;white-space:nowrap}
+.fchip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.star{border:0;background:none;color:var(--mid);font-size:20px;line-height:1;padding:0 0 0 6px;min-width:32px;min-height:28px;vertical-align:-2px}
+.card.lot{cursor:pointer}
+.pin.off{opacity:.35}
 .trip{background:var(--soft);border-radius:18px;padding:12px 14px}
 .stayrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-weight:700}
 .trip b.num{font-size:26px;line-height:1}
