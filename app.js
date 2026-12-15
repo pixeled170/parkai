@@ -57,7 +57,13 @@ en: {
  about: 'About', aboutS: 'ParkAI finds parking near Kozminski University with live traffic, verified prices and rules, road alerts and free spots shared by drivers. Created for the Gen AI for Managers course.', team: 'Team: Alicja Sztembis, Vlada Sidorenko, Kateryna Slokvenko',
  dataS: 'Data: car park facts from Kozminski University and APCOA websites and OpenStreetMap (checked {d}); traffic and incidents from TomTom; routes without a key from OSRM; addresses from TomTom or Photon; live reports from drivers using ParkAI.',
  close: 'Close', tipInstall: 'Install ParkAI on your phone', tipInstallS: 'Open Settings → Install app.', dismiss: 'Dismiss', addrErr: 'Address search is not available right now.', noRes: 'No address found.',
- dur: '{h} h {m} min', durH: '{h} h', durM: '{m} min', simNote: 'Demo: moving along the route'
+ dur: '{h} h {m} min', durH: '{h} h', durM: '{m} min', simNote: 'Demo: moving along the route',
+ s_best: 'Best match', s_cheap: 'Cheapest', s_close: 'Closest', s_space: 'Most space',
+ f_free: 'Free of charge', f_campus: 'Campus', f_ev: 'EV charging', f_cov: 'Covered', f_dis: 'Accessible', f_24: '24/7', f_fav: 'Favourites',
+ nPlaces: '{n} places · sorted by {s}', nPlace: '1 place · sorted by {s}', noMatch: 'No car park matches these filters.', clearF: 'Clear filters',
+ noCovered: 'No covered car park near campus is open to the public: all mapped car parks here are open-air. The multi-storey garage at Jagiellońska 47L is municipal and publishes no public access.',
+ evNear: 'EV charger {d} away', evInfo: '{n} charging points {d} from this car park{op} (mapped on OpenStreetMap; operators do not publish chargers).', disN: '{n} accessible spaces', dis1: '1 accessible space', disInfo: 'Spaces for disabled drivers: {n} (mapped on OpenStreetMap).',
+ spaceNote: 'By number of spaces; fresh "plenty" or free-spot reports go first.', fav: 'Save to favourites', unfav: 'Remove from favourites', ev: 'EV charging', accessible: 'Accessible parking'
 },
 pl: {
  from: 'Skąd wyruszasz?', to: 'Akademia Leona Koźmińskiego', gps: 'Użyj mojej lokalizacji', locating: 'Ustalam lokalizację…', gpsErr: 'Lokalizacja niedostępna. Wpisz adres.',
@@ -103,16 +109,23 @@ pl: {
  about: 'O aplikacji', aboutS: 'ParkAI pomaga znaleźć parking przy Akademii Koźmińskiego: ruch na żywo, sprawdzone ceny i zasady, utrudnienia i wolne miejsca zgłaszane przez kierowców. Projekt na kurs Gen AI for Managers.', team: 'Zespół: Alicja Sztembis, Vlada Sidorenko, Kateryna Slokvenko',
  dataS: 'Dane: informacje o parkingach ze stron Akademii Koźmińskiego i APCOA oraz z OpenStreetMap (sprawdzono {d}); ruch i utrudnienia z TomTom; trasy bez klucza z OSRM; adresy z TomTom lub Photon; zgłoszenia od kierowców korzystających z ParkAI.',
  close: 'Zamknij', tipInstall: 'Zainstaluj ParkAI na telefonie', tipInstallS: 'Ustawienia → Zainstaluj.', dismiss: 'Ukryj', addrErr: 'Wyszukiwanie adresów jest teraz niedostępne.', noRes: 'Nie znaleziono adresu.',
- dur: '{h} godz. {m} min', durH: '{h} godz.', durM: '{m} min', simNote: 'Demo: jazda po trasie'
+ dur: '{h} godz. {m} min', durH: '{h} godz.', durM: '{m} min', simNote: 'Demo: jazda po trasie',
+ s_best: 'Najlepsze', s_cheap: 'Najtańsze', s_close: 'Najbliżej', s_space: 'Najwięcej miejsc',
+ f_free: 'Bezpłatne', f_campus: 'Kampus', f_ev: 'Ładowarka EV', f_cov: 'Zadaszone', f_dis: 'Dla niepełnosprawnych', f_24: '24/7', f_fav: 'Ulubione',
+ nPlaces: 'Miejsca: {n} · kolejność: {s}', nPlace: '1 miejsce · kolejność: {s}', noMatch: 'Żaden parking nie spełnia tych filtrów.', clearF: 'Wyczyść filtry',
+ noCovered: 'Przy kampusie nie ma zadaszonego parkingu dostępnego publicznie: wszystkie parkingi na mapie są otwarte. Wielopoziomowy garaż przy Jagiellońskiej 47L jest miejski i nie publikuje zasad dostępu.',
+ evNear: 'Ładowarka EV {d} stąd', evInfo: 'Punkty ładowania: {n}, {d} od parkingu{op} (wg OpenStreetMap; operatorzy nie publikują ładowarek).', disN: 'Miejsca dla niepełnosprawnych: {n}', dis1: '1 miejsce dla niepełnosprawnych', disInfo: 'Miejsca dla osób z niepełnosprawnością: {n} (wg OpenStreetMap).',
+ spaceNote: 'Wg liczby miejsc; najpierw świeże zgłoszenia „dużo miejsc” lub wolnych miejsc.', fav: 'Dodaj do ulubionych', unfav: 'Usuń z ulubionych', ev: 'Ładowanie EV', accessible: 'Miejsca dla niepełnosprawnych'
 }};
 const store = (() => { try { return JSON.parse(localStorage.getItem('parkai.app.v1')) || {}; } catch (e) { return {}; } })();
 const S = {
  lang: store.lang || ((navigator.language || '').toLowerCase().startsWith('pl') ? 'pl' : 'en'),
  who: store.who || 'student', stay: store.stay || 120, key: store.key || '', start: store.start || null,
  routes: {}, incidents: [], notices: (window.NOTICES || []).slice(), reports: [], seen: new Set(), sel: null, nav: null,
+ sort: store.sort || 'best', filt: new Set(store.filt || []), favs: new Set(store.favs || []),
  session: store.session || null, live: false, lastSend: 0, ttBad: false, pin: null, tipHidden: !!store.tipHidden, gps: null
 };
-function persist() { try { localStorage.setItem('parkai.app.v1', JSON.stringify({ lang: S.lang, who: S.who, stay: S.stay, key: S.key, start: S.start, session: S.session, tipHidden: S.tipHidden })); } catch (e) {} }
+function persist() { try { localStorage.setItem('parkai.app.v1', JSON.stringify({ lang: S.lang, who: S.who, stay: S.stay, key: S.key, start: S.start, session: S.session, tipHidden: S.tipHidden, sort: S.sort, filt: [...S.filt], favs: [...S.favs] })); } catch (e) {} }
 function t(k, v) { let s = T[S.lang][k] ?? T.en[k] ?? k; if (v && typeof s === 'string') for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; }
 const KEY = () => S.ttBad ? '' : (S.key || CFG.tomtomKey || '');
 const hm = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
@@ -328,6 +341,37 @@ function evalLot(l) {
 }
 const evalAll = () => LOTS.map(evalLot).sort((a, b) => a.score - b.score);
 
+/* ---------------- sort & filters (verified attributes only) ---------------- */
+const SORTS = ['best', 'cheap', 'close', 'space'], FILTERS = ['free', 'campus', 'ev', 'cov', 'dis', '24', 'fav'];
+function evNear(l) { // nearest mapped charging point within 300 m of the car park
+ let best = null; for (const p of window.EVPTS || []) { const d = dm([p.lat, p.lon], GEO[l.id].c); if (d <= 300 && (!best || d < best.d)) best = { ...p, d }; } return best;
+}
+const disCount = l => (window.ACCESSIBLE || {})[l.id];
+function passes(e, f) {
+ const l = e.l;
+ switch (f) {
+  case 'free': return e.pr.v === 0;
+  case 'campus': return l.kind === 'campus';
+  case 'ev': return !!evNear(l);
+  case 'cov': return false; // no public covered car park near campus (all mapped car parks are open-air)
+  case 'dis': return disCount(l) > 0;
+  case '24': return l.hours === 'h24' || l.hours === 'h24max';
+  case 'fav': return S.favs.has(l.id);
+ }
+ return true;
+}
+const liveRank = e => e.st.k === 'spots' ? 0 : e.st.k === 'plenty' ? 1 : e.st.k === 'full' || e.st.k === 'closed' ? 3 : 2;
+function listed() {
+ let E = LOTS.map(evalLot).filter(e => [...S.filt].every(f => passes(e, f)));
+ const cmp = {
+  best: (a, b) => a.score - b.score,
+  cheap: (a, b) => (a.pr.v ?? 1e9) - (b.pr.v ?? 1e9) || a.score - b.score,
+  close: (a, b) => a.walk - b.walk || a.score - b.score,
+  space: (a, b) => liveRank(a) - liveRank(b) || (b.l.cap ?? -1) - (a.l.cap ?? -1)
+ }[S.sort] || ((a, b) => a.score - b.score);
+ return E.sort(cmp);
+}
+
 /* ---------------- map ---------------- */
 let map, tiles, lotLayers = {}, pins = {}, spotLayer, incLayer, routeLayers = [], startM, destM, carM, gpsM;
 const dark = () => matchMedia('(prefers-color-scheme: dark)').matches;
@@ -355,8 +399,9 @@ function drawMarkers() {
  if (!map) return;
  const EA = evalAll(), bestId = EA[0] && EA[0].l.id, E = Object.fromEntries(EA.map(e => [e.l.id, e])), C ={ ok: cssColor('ok'), mid: cssColor('mid'), bad: cssColor('bad'), gray: cssColor('gray') };
  for (const l of LOTS) {
-  const e = E[l.id], col = C[e.st.c]; lotLayers[l.id].setStyle({ color: col, fillColor: col, fillOpacity: S.sel === l.id ? .4 : .2 });
-  const el = pins[l.id].getElement(); if (!el) continue; const p = el.querySelector('.pin');
+  const e = E[l.id], col = C[e.st.c], on = [...S.filt].every(f => passes(e, f));
+  lotLayers[l.id].setStyle({ color: col, fillColor: col, fillOpacity: !on ? .05 : S.sel === l.id ? .4 : .2, opacity: on ? 1 : .25 });
+  const el = pins[l.id].getElement(); if (!el) continue; const p = el.querySelector('.pin'); p.classList.toggle('off', !on);
   p.style.setProperty('--c', col); p.classList.toggle('sel', S.sel === l.id); p.classList.toggle('best', l.id === (S.sel || bestId));
   p.querySelector('b').textContent = e.pr.v == null ? '?' : e.pr.v === 0 ? t('free') : Math.round(e.pr.v) + ' zł';
  }
@@ -414,16 +459,22 @@ function sessionHtml() {
   <div class="row2" style="margin-top:10px"><button class="btn sm ok" data-a="leaveShare">${esc(t('leaveShare'))}</button><button class="btn sm" data-a="endSess">${esc(t('endSess'))}</button></div></div>`;
 }
 function lotCard(e) {
- const l = e.l;
- return `<button class="card lot" data-lot="${l.id}">
-  <div><h3>${esc(lotName(l))}</h3><div class="sub">${esc(t('k_' + l.kind))} · ${esc(l.addr)}</div></div>
+ const l = e.l, ev = evNear(l), dc = disCount(l), fav = S.favs.has(l.id);
+ return `<div class="card lot" data-lot="${l.id}" role="button" tabindex="0" aria-label="${esc(lotName(l))}">
+  <div><h3>${esc(lotName(l))}<button class="star" data-fav="${l.id}" aria-pressed="${fav}" aria-label="${esc(t(fav ? 'unfav' : 'fav'))}">${fav ? '★' : '☆'}</button></h3><div class="sub">${esc(t('k_' + l.kind))} · ${esc(l.addr)}</div></div>
   <div class="price">${esc(e.pr.v == null ? '?' : e.pr.q ? t('freeQ') : zl(e.pr.v))}<small>${esc(t('forStay', { d: dur(S.stay) }))}</small></div>
   <div class="meta">${e.drive != null ? `<span>${IC.car}${esc(t('drive', { n: e.drive }))}</span>` : ''}<span>${IC.walk}${esc(t('walk', { n: e.walk }))}</span></div>
-  <div class="tags"><span class="chip c-${e.st.c}">${esc(e.st.txt)}</span>${e.inc.length ? `<span class="chip c-${e.inc.some(i => i.cat === 8) ? 'bad' : 'mid'}">${IC.warn.replace('class="i"', 'class="i" style="width:13px;height:13px"')}${esc(t('cat')[e.inc[0].cat] || '')}</span>` : ''}${l.id === 'alk' ? `<span class="chip c-acc">QR / ${S.lang === 'pl' ? 'tablica' : 'plate'}</span>` : ''}</div>
- </button>`;
+  <div class="tags"><span class="chip c-${e.st.c}">${esc(e.st.txt)}</span>${e.inc.length ? `<span class="chip c-${e.inc.some(i => i.cat === 8) ? 'bad' : 'mid'}">${IC.warn.replace('class="i"', 'class="i" style="width:13px;height:13px"')}${esc(t('cat')[e.inc[0].cat] || '')}</span>` : ''}${l.id === 'alk' ? `<span class="chip c-acc">QR / ${S.lang === 'pl' ? 'tablica' : 'plate'}</span>` : ''}${ev ? `<span class="chip c-acc">⚡ ${esc(t('evNear', { d: fmtD(ev.d) }))}</span>` : ''}${dc > 0 ? `<span class="chip c-acc">♿ ${esc(dc === 1 ? t('dis1') : t('disN', { n: dc }))}</span>` : ''}</div>
+ </div>`;
+}
+function listControls(n) {
+ return `<div class="seg sorts" role="group" aria-label="Sort">${SORTS.map(s => `<button data-sort="${s}" aria-pressed="${S.sort === s}">${esc(t('s_' + s))}</button>`).join('')}</div>
+ <div class="fchips">${FILTERS.map(f => `<button class="fchip" data-filt="${f}" aria-pressed="${S.filt.has(f)}">${esc(t('f_' + f))}</button>`).join('')}</div>
+ <div class="sub" style="margin:8px 2px 0">${esc(t(n === 1 ? 'nPlace' : 'nPlaces', { n, s: t('s_' + S.sort).toLowerCase() }))}${S.sort === 'space' ? '. ' + esc(t('spaceNote')) : ''}</div>`;
 }
 function renderHome() {
- const E = evalAll(), b = E[0], campus = S.routes.alk;
+ const E = evalAll(), FL = listed(), campus = S.routes.alk;
+ const b = S.filt.size ? FL.slice().sort((x, y) => x.score - y.score)[0] : E[0];
  let h = sessionHtml();
  if (!S.start) {
   h += `<div class="card" style="background:var(--soft);border:0"><h2 style="margin:0 0 6px;font-size:22px">${esc(t('noStart'))}</h2><p class="sub" style="margin:0 0 12px">${esc(t('noStartS'))}</p><button class="btn pri" data-a="gps" style="width:100%">${esc(t('gps'))}</button></div>`;
@@ -447,7 +498,9 @@ function renderHome() {
  h += fs.length ? `<div class="list">${fs.slice(0, 5).map(s => { const e = E.find(x => x.l.id === s.lot), aa = ago(s.at) + (e && e.drive || 0);
   return `<div class="card spot"><i></i><div><b>${esc(lotName(lotById(s.lot)))}</b><div class="sub">${esc(t('ago', { m: ago(s.at) }))} · ${esc(aa <= 10 ? t('likelyFree') : t('maybeTaken'))}</div></div><button class="btn sm pri" data-a="spot" data-at="${s.at}" data-lot="${s.lot}">${IC.nav}</button></div>`; }).join('')}</div>`
   : `<div class="empty">${esc(t('spotsNone'))}</div>`;
- h += `<div class="h">${esc(t('allH'))}<span class="sub" style="font-weight:500">${S.start ? esc(t('sortNote')) : ''}</span></div><div class="list">${E.map(lotCard).join('')}</div>`;
+ h += `<div class="h">${esc(t('allH'))}</div>${listControls(FL.length)}`;
+ h += FL.length ? `<div class="list" style="margin-top:10px">${FL.map(lotCard).join('')}</div>`
+  : `<div class="empty" style="margin-top:10px">${esc(S.filt.has('cov') ? t('noCovered') : t('noMatch'))}<br><button class="btn sm" style="margin-top:10px" data-a="clearF">${esc(t('clearF'))}</button></div>`;
  if (!S.tipHidden && !standalone()) h += `<div class="card" style="margin-top:14px;display:flex;gap:10px;align-items:center"><img src="icons/icon-192.png" alt="" width="40" height="40" style="border-radius:10px"><div style="flex:1"><b>${esc(t('tipInstall'))}</b><div class="sub">${esc(t('tipInstallS'))}</div></div><button class="btn sm" data-a="install">${esc(t('installBtn'))}</button></div>`;
  $('#body').innerHTML = h;
 }
@@ -471,6 +524,8 @@ function renderLot() {
  ${reps.length ? `<div class="reps">${reps.slice(0, 8).map(r => `<div><span>${esc(t('r_' + r.t + (r.t === 'level' ? '_' + r.lvl : '')))}</span><span class="sub">${esc(t('ago', { m: ago(r.at) }))}</span></div>`).join('')}</div>` : `<div class="empty">${esc(t('repsNone'))}</div>`}
  <div class="h">${esc(t('details'))}</div>
  <dl class="kv"><dt>${esc(t('price'))}</dt><dd>${esc(tariffText(l))}</dd><dt>${esc(t('cap'))}</dt><dd>${esc(capTxt)}</dd><dt>${esc(t('hours'))}</dt><dd>${esc(t(l.hours))}</dd><dt>${esc(t('access'))}</dt><dd>${esc(t('acc_' + l.access))}</dd>
+ ${(ev => ev ? `<dt>${esc(t('ev'))}</dt><dd class="src">${esc(t('evInfo', { n: ev.n, d: fmtD(ev.d), op: ev.op ? ' · ' + ev.op : '' }))} <a href="${esc(ev.src)}" target="_blank" rel="noopener">↗</a></dd>` : '')(evNear(l))}
+ ${disCount(l) != null ? `<dt>${esc(t('accessible'))}</dt><dd>${esc(t('disInfo', { n: disCount(l) }))}</dd>` : ''}
  <dt>${esc(t('sources'))}</dt><dd class="src">${l.src.map(s => `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join('<br>')}<br><span class="sub">${esc(t('checked', { d: window.CHECKED }))}</span></dd></dl>
  <p><a class="btn sm" style="width:100%" href="https://www.google.com/maps/search/?api=1&query=${g.c[0]},${g.c[1]}" target="_blank" rel="noopener">${esc(t('reviews'))}</a></p>`;
 }
@@ -639,6 +694,9 @@ function bind() {
  body.addEventListener('click', async e => {
   const q = s => e.target.closest(s); let x;
   if (x = q('[data-rep]')) { doReport(x.dataset.rep); return; }
+  if (x = q('[data-fav]')) { const id = x.dataset.fav; S.favs.has(id) ? S.favs.delete(id) : S.favs.add(id); persist(); render(); drawMarkers(); return; }
+  if (x = q('[data-sort]')) { S.sort = x.dataset.sort; persist(); render(); return; }
+  if (x = q('[data-filt]')) { const f = x.dataset.filt; S.filt.has(f) ? S.filt.delete(f) : S.filt.add(f); persist(); render(); drawMarkers(); return; }
   if (x = q('[data-who]')) { S.who = x.dataset.who; persist(); render(); drawMarkers(); return; }
   if (x = q('[data-a]')) {
    const a = x.dataset.a;
@@ -655,10 +713,12 @@ function bind() {
    else if (a === 'leaveShare') { const s = S.session; if (s && s.lat != null) { S.lastSend = 0; await publish({ t: 'free', lot: s.lot, lat: s.lat, lon: s.lon }); toast(t('shared')); } else if (s) { S.sel = s.lot; S.session = null; persist(); render(); doReport('free'); return; } S.session = null; persist(); render(); }
    else if (a === 'endSess') { S.session = null; persist(); render(); }
    else if (a === 'install') doInstall();
+   else if (a === 'clearF') { S.filt.clear(); persist(); render(); drawMarkers(); }
    return;
   }
   if (x = q('[data-lot]')) openLot(x.dataset.lot);
  });
+ body.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.card.lot[data-lot]')) { e.preventDefault(); openLot(e.target.dataset.lot); } });
  body.addEventListener('change', e => { if (e.target.id === 'stH' || e.target.id === 'stM') { const h = Math.max(0, Math.min(120, parseInt($('#stH').value) || 0)), m = Math.max(0, Math.min(59, parseInt($('#stM').value) || 0)); S.stay = Math.max(5, h * 60 + m); persist(); render(); drawMarkers(); } });
  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#ov').hidden) $('#ov').hidden = true; else if (S.sel) { S.sel = null; render(); clearRoute(); } } });
  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.start && !S.nav && Date.now() - (S.routedAt || 0) > 180000) computeRoutes(); });
