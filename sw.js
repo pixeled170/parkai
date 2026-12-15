@@ -1,5 +1,5 @@
 // ParkAI service worker: app shell offline, map tiles cached, live data always from the network.
-const V = 'parkai-v1';
+const V = 'parkai-v2';
 const SHELL = ['./', 'index.html', 'app.js', 'config.js', 'lots.js', 'lots-geo.js', 'manifest.webmanifest',
   'vendor/leaflet.min.js', 'vendor/leaflet.min.css', 'vendor/qrcode.min.js', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
